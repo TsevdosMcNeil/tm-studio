@@ -194,6 +194,7 @@ statamic/resources/views/vendor/livewire/
 !docker-compose.statamic.example.yml
 !docker-compose.statamic.override.yml
 !docker-compose.statamic.remote.yml
+!Caddyfile.statamic.example
 
 
 # -------------------------
