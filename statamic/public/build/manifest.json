@@ -1,0 +1,91 @@
+{
+  "node_modules/photoswipe/dist/photoswipe.esm.js": {
+    "file": "assets/photoswipe.esm-3ee328cd.js",
+    "isDynamicEntry": true,
+    "src": "node_modules/photoswipe/dist/photoswipe.esm.js"
+  },
+  "resources/css/site.css": {
+    "file": "assets/site-e9542ca1.css",
+    "isEntry": true,
+    "src": "resources/css/site.css"
+  },
+  "resources/fonts/aktiv/AktivGroteskW01.eot": {
+    "file": "assets/AktivGroteskW01-b557e745.eot",
+    "src": "resources/fonts/aktiv/AktivGroteskW01.eot"
+  },
+  "resources/fonts/aktiv/AktivGroteskW01.svg": {
+    "file": "assets/AktivGroteskW01-d454c3e3.svg",
+    "src": "resources/fonts/aktiv/AktivGroteskW01.svg"
+  },
+  "resources/fonts/aktiv/AktivGroteskW01.woff": {
+    "file": "assets/AktivGroteskW01-ae1af9f5.woff",
+    "src": "resources/fonts/aktiv/AktivGroteskW01.woff"
+  },
+  "resources/fonts/aktiv/AktivGroteskW01.woff2": {
+    "file": "assets/AktivGroteskW01-9bf1fb48.woff2",
+    "src": "resources/fonts/aktiv/AktivGroteskW01.woff2"
+  },
+  "resources/fonts/rivieranights/RivieraNightsTrial-Bold.eot": {
+    "file": "assets/RivieraNightsTrial-Bold-461720a4.eot",
+    "src": "resources/fonts/rivieranights/RivieraNightsTrial-Bold.eot"
+  },
+  "resources/fonts/rivieranights/RivieraNightsTrial-Bold.svg": {
+    "file": "assets/RivieraNightsTrial-Bold-df582b5d.svg",
+    "src": "resources/fonts/rivieranights/RivieraNightsTrial-Bold.svg"
+  },
+  "resources/fonts/rivieranights/RivieraNightsTrial-Bold.woff": {
+    "file": "assets/RivieraNightsTrial-Bold-93567336.woff",
+    "src": "resources/fonts/rivieranights/RivieraNightsTrial-Bold.woff"
+  },
+  "resources/fonts/rivieranights/RivieraNightsTrial-Bold.woff2": {
+    "file": "assets/RivieraNightsTrial-Bold-6458be99.woff2",
+    "src": "resources/fonts/rivieranights/RivieraNightsTrial-Bold.woff2"
+  },
+  "resources/fonts/theinhardt/Theinhardt-Md.eot": {
+    "file": "assets/Theinhardt-Md-40af0b8c.eot",
+    "src": "resources/fonts/theinhardt/Theinhardt-Md.eot"
+  },
+  "resources/fonts/theinhardt/Theinhardt-Md.svg": {
+    "file": "assets/Theinhardt-Md-21790dbd.svg",
+    "src": "resources/fonts/theinhardt/Theinhardt-Md.svg"
+  },
+  "resources/fonts/theinhardt/Theinhardt-Md.woff": {
+    "file": "assets/Theinhardt-Md-ef533b3a.woff",
+    "src": "resources/fonts/theinhardt/Theinhardt-Md.woff"
+  },
+  "resources/fonts/theinhardt/Theinhardt-Md.woff2": {
+    "file": "assets/Theinhardt-Md-d085bbd1.woff2",
+    "src": "resources/fonts/theinhardt/Theinhardt-Md.woff2"
+  },
+  "resources/fonts/theinhardt/Theinhardt-Rg.eot": {
+    "file": "assets/Theinhardt-Rg-8042b9d3.eot",
+    "src": "resources/fonts/theinhardt/Theinhardt-Rg.eot"
+  },
+  "resources/fonts/theinhardt/Theinhardt-Rg.svg": {
+    "file": "assets/Theinhardt-Rg-e5941e10.svg",
+    "src": "resources/fonts/theinhardt/Theinhardt-Rg.svg"
+  },
+  "resources/fonts/theinhardt/Theinhardt-Rg.woff": {
+    "file": "assets/Theinhardt-Rg-a9e6a1de.woff",
+    "src": "resources/fonts/theinhardt/Theinhardt-Rg.woff"
+  },
+  "resources/fonts/theinhardt/Theinhardt-Rg.woff2": {
+    "file": "assets/Theinhardt-Rg-4cd6707b.woff2",
+    "src": "resources/fonts/theinhardt/Theinhardt-Rg.woff2"
+  },
+  "resources/js/site.css": {
+    "file": "assets/site-ff405c3d.css",
+    "src": "resources/js/site.css"
+  },
+  "resources/js/site.js": {
+    "css": [
+      "assets/site-ff405c3d.css"
+    ],
+    "dynamicImports": [
+      "node_modules/photoswipe/dist/photoswipe.esm.js"
+    ],
+    "file": "assets/site-2bf269c1.js",
+    "isEntry": true,
+    "src": "resources/js/site.js"
+  }
+}
