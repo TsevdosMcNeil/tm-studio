@@ -162,6 +162,11 @@ statamic/resources/views/vendor/livewire/
 !package-lock.json
 !composer.lock
 
+# -------------------------
+# Documentation
+# ------------------------
+!/docs
+
 
 
 # track robots.txt
@@ -195,6 +200,8 @@ statamic/resources/views/vendor/livewire/
 !docker-compose.statamic.override.yml
 !docker-compose.statamic.remote.yml
 !Caddyfile.statamic.example
+!/docker
+!env.statamic.example
 
 
 # -------------------------
