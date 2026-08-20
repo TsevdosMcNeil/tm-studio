@@ -1,14 +1,14 @@
-# Pinaco NGINX as proxy server
-# /etc/nginx/sites-available/pinaco 
+# TM-Studio NGINX as proxy server
+# /etc/nginx/sites-available/tm-studio 
 server {
     listen 80;
     listen [::]:80;
-    server_name beta.pinaco.tm-studio.co.uk;
+    server_name tm-studio.co.uk www.tm-studio.co.uk; 
 
-    root /data/webs/pinaco/statamic/public;   # HOST path (bind-mount source) → static files
+    root /data/webs/tm-studio/statamic/public;   # HOST path (bind-mount source) → static files
     index index.php index.html;
     client_max_body_size 50M;
-    error_log /var/log/nginx/pinaco.error.log;
+    error_log /var/log/nginx/tm-studio.error.log;
 
     location = /favicon.ico { log_not_found off; access_log off; }
     location = /robots.txt  { allow all; log_not_found off; access_log off; }
@@ -23,7 +23,7 @@ server {
         include fastcgi_params;
         fastcgi_param SCRIPT_FILENAME /var/www/html/public$fastcgi_script_name;  # CONTAINER path
         fastcgi_param DOCUMENT_ROOT   /var/www/html/public;                       # CONTAINER path
-        fastcgi_pass 127.0.0.1:8462;                                # == 127.0.0.1:${STATAMIC_SSL_PORT}
+        fastcgi_pass 127.0.0.1:8463;                                # == 127.0.0.1:${STATAMIC_SSL_PORT}
         fastcgi_read_timeout 300;
         fastcgi_intercept_errors on;
     }
