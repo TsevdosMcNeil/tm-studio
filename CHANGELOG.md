@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+---
+
+## [1.2.3] - 2026-10-25
+
+### [Security] PHP 8.3.36 update
+
+**Project:** TM Studio  
+**Website:** https://tm-studio.co.uk/
+
+**Changes**
+- Updated the PHP-FPM base image from `php:8.3-fpm` to `php:8.3.36-fpm`.
+- Retained existing PHP extensions and Composer configuration.
+- No changes required to the Docker Compose services or application code.
+
+**Reason**
+
+Apply the PHP security release identified for CVE-2026-109618 and CVE-2026-109619.
+
+**Deployment**
+- [ ] Rebuild PHP image.
+- [ ] Recreate Statamic container.
+- [ ] Verify PHP version and extensions.
+- [ ] Check Composer compatibility.
+- [ ] Test public website and Control Panel.
+- [ ] Review logs for errors.
+
+**Status:** Pending deployment and verification.
+
+
 ## [1.2.2] - 2026-08-15
 
 ### Added

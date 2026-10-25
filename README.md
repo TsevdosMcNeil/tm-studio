@@ -5,7 +5,7 @@ A Statamic website for **[TM-Studio](https://tm-studio.co.uk/)** based in [Stata
 It is containerized with **Docker** for consistent local development and easy deployment to any environment.
 
 
-[![version](https://img.shields.io/badge/version-1.2.2-green.svg)](https://semver.org)
+[![version](https://img.shields.io/badge/version-1.2.3-green.svg)](https://semver.org)
 
 
 
@@ -71,7 +71,7 @@ wget --user tm-studio --password tmstudio https://beta.tm-studio.co.uk/users.tar
 
 ### Docker Installation
 
-[DOCKER.md](https://github.com/TsevdosMcNeil/tm-studio/blob/main/docs/DOCKER.md)
+[DOCKER.md](docs/DOCKER.md)
 
 #### Reload Docker locally (if needed)
 
@@ -83,7 +83,7 @@ docker compose up -d --force-recreate
 
 ### Statamic Installation
 
-[STATAMIC.md](https://github.com/TsevdosMcNeil/tm-studio/blob/main/docs/STATAMIC.md)
+[STATAMIC.md](docs/STATAMIC.md)
 
 `composer.lock`  & `package-lock.json` files must be present
 
@@ -239,6 +239,12 @@ php artisan cache:clear
 ```
 Reference to [Statamic Cache](https://statamic.dev/static-caching#by-force)
 
+
+---
+
+## Bugs & Fixes
+
+- [PHP security issues CVE-2026-109618 and CVE-2026-109619](docs/PHP-SECURITY-UPDATE-2026-10.md)
 
 ---
 
