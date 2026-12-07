@@ -168,6 +168,27 @@ def unquote(value):
     return v
 
 
+def parse_secret(raw):
+    """A password from deploy.ini, read without configparser's comment handling.
+
+    'pa;ss' or "pa;ss"   → the text between the quotes; anything after it (a comment) is ignored
+    pa;ss ; a comment    → unquoted: a ';' or '#' after a space starts a comment
+    So a password with " ;" or " #" in it must be quoted."""
+    v = (raw or "").strip()
+    if v[:1] in ("'", '"'):
+        end = v.find(v[0], 1)
+        if end > 0:
+            return v[1:end]
+    return re.split(r"\s+[;#]", v, maxsplit=1)[0].strip()
+
+def quote_secret(value):
+    """The form save_settings() writes, so parse_secret() reads it back unchanged."""
+    for q in ("'", '"'):
+        if q not in value:
+            return f"{q}{value}{q}"
+    return None   # contains both quote characters: can't be stored
+
+
 class Target:
     """Where we deploy to: one [staging] or [production] section of deploy.ini."""
 
@@ -239,8 +260,8 @@ def resolve_target(args):
     if os.environ.get(PASSWORD_ENV):
         t.password, t.password_from = os.environ[PASSWORD_ENV], f"${PASSWORD_ENV}"
     elif raw_section.get("sudo_password"):
-        t.password, t.password_from = unquote(raw_section["sudo_password"]), CONFIG_FILE.name
-    t.site_password = os.environ.get(SITE_PASSWORD_ENV) or unquote(raw_section.get("site_password", ""))
+        t.password, t.password_from = parse_secret(raw_section["sudo_password"]), CONFIG_FILE.name
+    t.site_password = os.environ.get(SITE_PASSWORD_ENV) or parse_secret(raw_section.get("site_password", ""))
     if t.site_user and not t.site_password:
         fail(f"site_user is set in [{env}] but there's no site_password (or ${SITE_PASSWORD_ENV}).")
     if any(s.get(k) for s in (raw[x] for x in raw.sections()) for k in SECRET_KEYS):
@@ -311,10 +332,11 @@ def save_password(t):
         warn(f"{CONFIG_FILE.name} is committed to git, so the password was NOT saved there.\n"
              f"      Run `git rm --cached {CONFIG_FILE.name}` and commit, or use ${PASSWORD_ENV}.")
         return
-    if t.password != t.password.strip() or "\n" in t.password:
-        warn(f"The password starts/ends with spaces, so it can't be stored in {CONFIG_FILE.name}. Use ${PASSWORD_ENV}.")
+    quoted = quote_secret(t.password)
+    if quoted is None or "\n" in t.password:
+        warn(f"This password can't be stored in {CONFIG_FILE.name} (it has both ' and \", or a line break). Use ${PASSWORD_ENV}.")
         return
-    save_settings(t.env, {"sudo_password": t.password})
+    save_settings(t.env, {"sudo_password": quoted})
     protect_config()
     ok(f"Saved in {CONFIG_FILE.name} (mode 600, git-ignored locally via .git/info/exclude)")
 
