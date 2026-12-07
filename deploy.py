@@ -348,10 +348,16 @@ export SUDO_ASKPASS="$DEPLOY_ASKPASS"
 """
 
 def remote(t, script, capture=False, check=True):
-    """Run a bash script on the server (fed through stdin, so no quoting issues)."""
+    """Run a bash script on the server (fed through stdin, so no quoting issues).
+
+    The script is wrapped in { ... } </dev/null: bash reads the whole block before running
+    it, and the commands inside get no stdin. Without that, a command that reads stdin
+    (docker compose exec does) swallows the rest of the script, which then silently
+    never runs."""
+    body = "set -euo pipefail\n" + sudo_prelude(t) + script
     result = subprocess.run(
         ssh_cmd(t) + [t.target, "bash", "-s"],
-        input="set -euo pipefail\n" + sudo_prelude(t) + script, text=True,
+        input="{\n" + body + "\n} </dev/null\n", text=True,
         stdout=subprocess.PIPE if capture else None,
         stderr=subprocess.STDOUT if capture else None,
     )
@@ -362,7 +368,7 @@ def remote(t, script, capture=False, check=True):
     return result
 
 def local(cmd, cwd=None, capture=False):
-    return subprocess.run(cmd, cwd=cwd, text=True,
+    return subprocess.run(cmd, cwd=cwd, text=True, stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE if capture else None,
                           stderr=subprocess.PIPE if capture else None)
 
@@ -615,7 +621,7 @@ def build_assets(t):
         if local(["docker", "compose", "up", "-d", "node"], cwd=PROJECT_DIR).returncode != 0:
             fail("Couldn't start the node container.")
     info(t.build_command)
-    if subprocess.run(t.build_command, shell=True, cwd=PROJECT_DIR).returncode != 0:
+    if subprocess.run(t.build_command, shell=True, cwd=PROJECT_DIR, stdin=subprocess.DEVNULL).returncode != 0:
         fail("Asset build failed (see the output above). Nothing was changed on the server.")
     check_build()
 
