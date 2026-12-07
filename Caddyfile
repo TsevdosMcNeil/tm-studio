@@ -1,0 +1,40 @@
+# Caddyfile — LOCAL only (the caddy service is in the "local-only" profile).
+# The {$…} values come from the caddy service's environment in docker-compose.yml,
+# so this file is the same for every project.
+{
+	admin off
+	log {
+		level {$LOG_LEVEL:info}
+	}
+}
+
+https://{$STATAMIC_HOST}:{$STATAMIC_SSL_PORT} {
+	# mkcert certificate created by new-statamic.sh (./certs is mounted read-only)
+	tls /etc/caddy/certs/local.pem /etc/caddy/certs/local-key.pem
+	encode zstd gzip
+
+	# ── Vite dev server (node container) ────────────────────────────────────────
+	# vite.config.docker.mjs makes Vite write this site's own URL to public/hot, so
+	# the browser asks Caddy for the dev assets and HMR websocket over the same
+	# HTTPS origin (no mixed content, no second certificate). Caddy passes them on.
+	# Only requested while `vite` runs; with a build, assets come from public/_build.
+	@vite path /@vite/* /@id/* /@fs/* /node_modules/* /_vite/ws
+	handle @vite {
+		reverse_proxy {$NODE_CONTAINER:node}:{$NODE_PORT:5173}
+	}
+
+	# Source files Vite serves in dev (resources/css/site.css…). Matched by file
+	# extension, so a page with the slug /resources still reaches Statamic.
+	@viteSource path_regexp ^/resources/.+\.(css|scss|js|mjs|ts|vue|svg|png|jpe?g|gif|webp|avif|woff2?|ttf|otf)$
+	handle @viteSource {
+		reverse_proxy {$NODE_CONTAINER:node}:{$NODE_PORT:5173}
+	}
+
+	# ── Statamic ────────────────────────────────────────────────────────────────
+	handle {
+		root * /var/www/html/public
+		# PHP-FPM in the statamic container. The public/ path is the same in both containers.
+		php_fastcgi {$STATAMIC_CONTAINER:statamic}:9000
+		file_server
+	}
+}

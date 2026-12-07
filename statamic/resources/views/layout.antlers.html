@@ -15,7 +15,7 @@
         {{ vite src="resources/css/site.css|resources/js/site.js" }}
         {{# vendor/studio1902/statamic-peak-seo/resources/views/snippets/_seo.antlers.html #}}
         {{ partial:statamic-peak-seo::snippets/seo }}
-        
+
         {{ if og_image || seo:og_image }}
             {{ if og_image }}
                 <meta property="og:image:secure_url" content="{{ config:app:url }}{{og_image}}">
@@ -79,8 +79,11 @@
         {{ tracking_code_manager:head }}
 
     </head>
-    <body x-data="{ bodyClass: 'bright'}" 
-        class="flex flex-col min-h-screen selection:bg-primary selection:text-white transition-colors {{ collection:handle+"-"+ slug }}"
+    <body x-data="{ bodyClass: 'bright'}"
+        class="flex flex-col min-h-screen
+            selection:bg-primary selection:text-white
+            transition-colors
+            {{ if collection }}{{ collection:handle }}-{{ slug }}{{ /if }}"
         :class="bodyClass"
         @change-bodycolour.window="bodyClass=$event.detail.bdclass;"
     >
@@ -94,8 +97,8 @@
         {{ if is_entry && collection == 'projects' }}
             {{ partial:projects/footer }}
         {{ elseif alternative_footer }}
-            {{ partial:layout/footer_link 
-                :slug="alternative_footer.slug" 
+            {{ partial:layout/footer_link
+                :slug="alternative_footer.slug"
             }}
         {{ else }}
             {{ partial:layout/footer }}

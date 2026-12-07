@@ -1,6 +1,7 @@
+# Project root .gitignore (Docker stack + Statamic app in statamic/)
+# The app's own ignores live in statamic/.gitignore.
 
-# ignore everything in the root except the  files and folders specified below
-/*
+
 
 # Ignore all files and directories starting with . or ~ or ._ or ending with ~
 .*
@@ -8,21 +9,40 @@
 *~
 ._*
 
+
+# Secrets and local certificates: never commit
+/.env
 .env
 .env.backup
+.env.production
+/certs/
+
+
 .phpunit.result.cache
+/.phpunit.cache
 .antlers.json
 package-lock.json
 composer.lock
+tpass
+
+# Ingnore editors
+.phpactor.json
+/.fleet
+/.idea
+.idea/
+/.nova
+/.vscode
+.vscode/
+/.zed
+/auth.json
 
 # ignore node dependency directories
 node_modules/
+/node_modules
 dist/
 dist-product/
 bower_components
-vendor/
-
-/node_modules
+/vendor/
 /vendor
 
 
@@ -31,6 +51,8 @@ vendor/
 ehthumbs.db
 Thumbs.db
 .Trashes
+.DS_Store
+
 
 # ignore Editor files
 *.sublime-project
@@ -84,7 +106,7 @@ yarn-error.log
 *.scssc
 *.codekit
 *.sh
-*.lock 
+*.lock
 phpcs.xml
 *.sass-cache
 
@@ -98,50 +120,74 @@ phpcs.xml
 *.rej
 
 # Ignore potentially dangerous files (dependabot alerts)
-yarn.lock 
+yarn.lock
 
-# Ignore custom files
+# Custom files
 composer.phar
-public/1n7h0.php
-
-# Ignore server files
-tpass
-
-# Ignore Python files
-*.py
-
+#public/1n7h0.php
 
 # -------------------------
 # Statamic Specific
 # -------------------------
 
-# Track statamic
-!statamic/
-#statamic/*
+# Ignore vite config files
+#vite.config.js
+
+
+# Ignore Statamic Backup
+/statamic_peak
+/statamic_peak/*
+
+# Ignore vendor
+/statamic/vendor
 
 # ignore users directories
-statamic/users
+/statamic/users
 
-# ignore content 
-statamic/content
-
-# Ignore Storage files
-statamic/storage/*.key
-statamic/storage/forms
-statamic/storage/redirect
+# ignore content
+/statamic/content
 
 # Ignore public files
-statamic/public/*
-# Track build files
-!statamic/public/build
+/statamic/public
 
-# Ignore Livewire files
-statamic/public/vendor/livewire/
-statamic/resources/views/vendor/livewire/
-## From the latest Statamic (5.25) and Livewire (3.8) udpates,the config file is not ignored, but keep in mind that it will be overwritten by the command
-## 'php artisan livewire:publish'
-# config/livewire.php 
+# Ignore Storage files
+/statamic/storage/*.key
+/statamic/storage/forms
+/statamic/storage/pail
 
+
+# Livewire files (ignore unless the livewire config is needed in remote server)
+/statamic/config/livewire.php
+/statamic/public/vendor/livewire/
+/statamic/resources/views/vendor/livewire/
+
+
+# -------------------------
+# Docker Specific
+# -------------------------
+
+# Ignore SSL certificates
+/certs
+/certs/*
+*.pem
+
+
+# Ignore docker configurations
+#docker/node/Dockerfile
+#docker/php/Dockerfile
+#docker/php/conf.d/custom.ini
+#docker/php/conf.d/opcache.ini
+
+
+#docker-compose.override.yml
+#docker-compose.yml
+#Caddyfile
+
+# Ignore docker example configurations
+*.example
+
+# Ignore deployment data
+deploy.ini
 
 # -------------------------
 # BEGIN Whitelisted Files
@@ -151,30 +197,22 @@ statamic/resources/views/vendor/livewire/
 !.gitignore
 !.gitattributes
 !.github
-!.editorconfig
+#!.editorconfig
 !.phpcs.xml.dist
 !.babelrc.js
 !.browserslist
 !README.md
 !CHANGELOG.md
-# -- sometimes these files won't be ignored becuse 
-# -- they are needed for DO app
 !package-lock.json
 !composer.lock
 
-# -------------------------
-# Documentation
-# ------------------------
-!/docs
+## Track staging environment
+!env.statamic.example
 
 
-
-# track robots.txt
-!statamic/public/robots.txt
-
-
-# Migration file
+# Migration files
 !*.sql.gz
+!replace-urls.sh
 
 
 # track favicon files, if they exist
@@ -188,24 +226,55 @@ statamic/resources/views/vendor/livewire/
 !safari-pinned-tab.svg
 !site.webmanifest
 
-# -------------------------
-# Nginx
-# -------------------------
-!nginx.statamic.example
 
-# -------------------------
-# Docker
-# -------------------------
-!docker-compose.statamic.example.yml
-!docker-compose.statamic.override.yml
-!docker-compose.statamic.remote.yml
-!Caddyfile.statamic.example
-!/docker
-!env.statamic.example
+# Track these content files, if they exist
+#!content/assets/*.*
+#!content/navigation/*.*
 
 
-# -------------------------
-# Statamic 
-# -------------------------
-#!statamic/content/assets/*.*
-#!statamic/content/navigation/*.*
+# public/: ignored, except the files below.
+# A file can only be re-included if its folder is re-included first (!folder/ then folder/*).
+!statamic/public/
+statamic/public/*
+# Front controller: without it every page says "File not found." on a fresh clone
+!statamic/public/index.php
+!statamic/public/.htaccess
+!statamic/public/robots.txt
+# Favicons in public/ (the generic whitelist above runs before statamic/public/*, so repeat it here)
+!statamic/public/favicon*.ico
+!statamic/public/favicon*.png
+!statamic/public/browserconfig.xml
+!statamic/public/manifest.json
+!statamic/public/site.webmanifest
+!statamic/public/apple-icon.png
+!statamic/public/favicons/
+# Logo: change the file name per project
+!statamic/public/visuals/
+statamic/public/visuals/*
+!statamic/public/visuals/*.svg
+
+
+# track peak image, if it exists
+#!statamic/public/images/a-peak.jpg
+
+# track marker image, if it exists
+!statamic/public/assets/
+statamic/public/assets/*
+!statamic/public/assets/marker.png
+
+!statamic/public/build
+
+# track these globals, if they exist
+!statamic/content/
+statamic/content/*
+!statamic/content/globals/
+statamic/content/globals/*
+!statamic/content/globals/collections_settings.yaml
+
+
+# Statamic app
+#/statamic/.env
+#/statamic/vendor/
+#/statamic/node_modules/
+#/statamic/public/hot
+

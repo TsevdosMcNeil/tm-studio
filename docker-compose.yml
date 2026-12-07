@@ -1,0 +1,93 @@
+# docker-compose.yml
+services:
+  node:
+    # No `image:` here: with both `image` and `build`, Compose tags the custom build
+    # as that image name, and `docker compose pull` replaces it with the stock image.
+    build:
+      context: ./docker/node # custom Node image (pinned npm version)
+    container_name: ${NODE_CONTAINER:-statamic_node}
+    ports:
+      - "127.0.0.1:${NODE_PORT:-5173}:${NODE_PORT:-5173}"   # loopback only. Not needed by the browser: Caddy proxies Vite (see Caddyfile)
+    working_dir: /var/www/html
+    environment:
+      # vite.config.docker.mjs reads these. Without APP_URL here, Vite only sees
+      # statamic/.env, where APP_URL may be missing ("reading 'startsWith'" errors).
+      APP_URL: ${STATAMIC_URL:-https://localhost}
+      NODE_PORT: ${NODE_PORT:-5173}
+      VITE_USE_POLLING: ${VITE_USE_POLLING:-false}
+      # Don't download Chrome on `npm install` (Puppeteer, used by Peak/Browsershot for social
+      # images). It's huge, there's no build for this Alpine/ARM container, and assets don't need it.
+      PUPPETEER_SKIP_DOWNLOAD: "true"            # Puppeteer 19+
+      PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: "true"   # older Puppeteer
+    volumes:
+      - ./statamic:/var/www/html
+      - node_modules:/var/www/html/node_modules   # stays inside Docker, never crosses to the Mac
+      - vendor:/var/www/html/vendor:ro             # same volume as statamic, read-only for node (Tailwind scans vendor views)
+    ulimits:
+      nofile:   # raises the open-files limit; too low a limit causes random watcher failures
+        soft: 65536
+        hard: 65536
+    # Keep the container running, so we can use `docker compose exec node …`.
+    # Locally only: on a server, build the assets once (the node service is in the build-only profile there).
+    command: ["tail", "-f", "/dev/null"]
+    extra_hosts:
+      - "${STATAMIC_HOST}:host-gateway"
+    # optional: run as your host user to avoid root-owned files (Linux)
+    # user: "${UID:-1000}:${GID:-1000}"
+
+  statamic:
+    build:
+      context: ./docker/php
+      dockerfile: Dockerfile
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.4}   # change it in .env, then: docker compose up -d --build statamic
+    container_name: ${STATAMIC_CONTAINER:-statamic_app}
+    working_dir: /var/www/html
+    volumes:
+      - ./statamic:/var/www/html   # in production an immutable app image is preferred to mounting the live source tree
+      - composer_cache:/tmp/composer
+      - vendor:/var/www/html/vendor # stays inside Docker, never crosses to the Mac
+    environment:
+      PHP_OPCACHE_VALIDATE_TIMESTAMPS: "${OPCACHE_VALIDATE_TIMESTAMPS:-1}" # an empty value would turn the check OFF
+      APP_NAME: ${APP_NAME:-statamic}
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: ${STATAMIC_DEBUG:-false}
+      APP_URL: ${STATAMIC_URL:-https://localhost}
+      STATAMIC_CUSTOM_LOGO_OUTSIDE_URL: "${STATAMIC_CUSTOM_LOGO_OUTSIDE_URL:-}"
+      STATAMIC_CUSTOM_FAVICON_URL: "${STATAMIC_CUSTOM_FAVICON_URL:-}"
+    # depends_on:
+    #   - redis
+
+  caddy:
+    profiles: ["local-only"] # Caddy only starts with this profile (so it's off on the server)
+    image: caddy:2
+    container_name: ${CADDY_CONTAINER:-statamic_caddy}
+    ports:
+      - "${STATAMIC_SSL_PORT}:${STATAMIC_SSL_PORT}"   # HTTPS on the project port (same port in the Caddyfile)
+    volumes:
+      - ./statamic:/var/www/html:ro # Caddy serves public/ itself and hands .php to the statamic container
+      - type: bind                  # long syntax: if ./Caddyfile is missing, Docker refuses to start
+        source: ./Caddyfile         # instead of creating an empty FOLDER called Caddyfile
+        target: /etc/caddy/Caddyfile
+        read_only: true
+      - ./certs:/etc/caddy/certs:ro
+    depends_on:
+      - statamic
+    environment:
+      STATAMIC_SSL_PORT: ${STATAMIC_SSL_PORT}
+      STATAMIC_CONTAINER: ${STATAMIC_CONTAINER:-statamic_app}
+      STATAMIC_HOST: ${STATAMIC_HOST}
+      NODE_CONTAINER: ${NODE_CONTAINER:-statamic_node}
+      NODE_PORT: ${NODE_PORT:-5173}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: statamic_redis
+  #   ports:
+  #     - "6380:6379"
+
+volumes:
+  composer_cache:
+  node_modules:
+  vendor:
