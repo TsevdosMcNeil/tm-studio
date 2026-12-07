@@ -79,6 +79,18 @@ Two other notes:
 - `--warm` doesn't work behind basic auth: `static:warm` gets a `401` for every page. Pages are cached on their first real visit instead.
 - Leave `/.well-known/` outside the password protection, or certbot renewals fail.
 
+## What is uploaded
+
+Only what the server's Docker stack runs: `docker-compose.yml`, `docker-compose.remote.yml`, `docker/` and `statamic/`. Everything else at the top of the project folder (`docs/`, `README.md`, the `*.example` templates, `deploy.py`, `.gitignore`…) stays on your computer. To upload another top-level file, add it to `extra_includes` in `deploy.ini`, for example `/Caddyfile`.
+
+Inside `statamic/`, these development-only files aren't uploaded either: `tests/`, `.github/`, `.vscode/`, `.idea/`, `.editorconfig`, `.gitattributes`, `.gitignore`, `.prettierrc*`, `.prettierignore`, `phpunit.xml` and the `*.md` files at its root.
+
+Files that are no longer uploaded are not deleted from the server, even with `--delete`. To list what's left over from older deploys, run this in the server folder, check the list, then remove the files by hand:
+
+```bash
+ls -A | grep -vxE '\.env|\.deployed|docker-compose\.yml|docker-compose\.remote\.yml|docker|statamic'
+```
+
 ## Never uploaded or deleted
 
 `.env` files, `certs/`, `.git/`, and from `statamic/`: `vendor/` (a Docker volume on the server), `node_modules/`, `storage/`, `content/`, `users/`, `resources/users/`, `resources/forms/`, `public/assets/`, `public/img/`, `public/static/`, `public/vendor/`, `public/hot` and `database/*.sqlite`.
