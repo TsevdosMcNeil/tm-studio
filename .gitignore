@@ -262,7 +262,6 @@ statamic/public/visuals/*
 statamic/public/assets/*
 !statamic/public/assets/marker.png
 
-!statamic/public/build
 
 # track these globals, if they exist
 !statamic/content/
