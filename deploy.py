@@ -160,10 +160,19 @@ def ask(question, default=""):
 
 # --------------------------------------------------------------------------- settings
 
+def unquote(value):
+    """INI values keep quotes literally: 'tm-studio' or "tm-studio" → tm-studio."""
+    v = (value or "").strip()
+    if len(v) >= 2 and v[0] == v[-1] and v[0] in "'\"":
+        return v[1:-1]
+    return v
+
+
 class Target:
     """Where we deploy to: one [staging] or [production] section of deploy.ini."""
 
     def __init__(self, env, s):
+        s = {k: unquote(v) for k, v in s.items()}
         self.env = env
         self.host = s.get("host", "").strip()        # host or Host alias from ~/.ssh/config
         self.user = s.get("user", "").strip()        # optional: empty = from ~/.ssh/config
@@ -230,8 +239,8 @@ def resolve_target(args):
     if os.environ.get(PASSWORD_ENV):
         t.password, t.password_from = os.environ[PASSWORD_ENV], f"${PASSWORD_ENV}"
     elif raw_section.get("sudo_password"):
-        t.password, t.password_from = raw_section["sudo_password"], CONFIG_FILE.name
-    t.site_password = os.environ.get(SITE_PASSWORD_ENV) or raw_section.get("site_password", "")
+        t.password, t.password_from = unquote(raw_section["sudo_password"]), CONFIG_FILE.name
+    t.site_password = os.environ.get(SITE_PASSWORD_ENV) or unquote(raw_section.get("site_password", ""))
     if t.site_user and not t.site_password:
         fail(f"site_user is set in [{env}] but there's no site_password (or ${SITE_PASSWORD_ENV}).")
     if any(s.get(k) for s in (raw[x] for x in raw.sections()) for k in SECRET_KEYS):
@@ -535,7 +544,7 @@ cd {p} && $D compose ps --status running --services 2>/dev/null | sed 's/^/RUNNI
         fail("COMPOSE_FILE isn't set to docker-compose.yml:docker-compose.remote.yml in the server's .env.\n"
              "  Without it, Docker would start the local setup there (Caddy, no PHP-FPM port for Nginx/Apache).")
     t.opcache = get("OPCACHE")
-    t.server_url = get("URL")
+    t.server_url = expand_env_refs(t, get("URL"))
     if "statamic" in values.get("RUNNING", []):
         ok("statamic container is running")
         compare_php(t)
@@ -543,6 +552,31 @@ cd {p} && $D compose ps --status running --services 2>/dev/null | sed 's/^/RUNNI
         warn("The statamic container isn't running - the deploy will start it.")
     info(f"OPCACHE_VALIDATE_TIMESTAMPS={t.opcache or '(not set)'} → "
          + ("container restarted after deploy" if needs_restart(t) else "no restart needed"))
+
+
+ENV_REF = re.compile(r"\$\{(\w+)(?::?-([^}]*))?\}|\$(\w+)")
+
+def expand_env_refs(t, value, depth=0):
+    """Expand ${VAR}, ${VAR:-default} and $VAR the way Docker Compose does, with values from
+    the server's .env (only the variables referenced are read)."""
+    names = {m.group(1) or m.group(3) for m in ENV_REF.finditer(value or "")}
+    if not names or depth > 3:
+        return value
+    p = shlex.quote(t.path)
+    script = "\n".join(
+        f"printf '%s=%s\\n' {shlex.quote(n)} \"$({t.sudo}grep -E '^{n}=' {p}/.env | tail -n1 | cut -d= -f2- || true)\""
+        for n in sorted(names))
+    r = remote(t, script, capture=True, check=False)
+    found = {}
+    for line in (r.stdout or "").splitlines():
+        if "=" in line:
+            k, v = line.split("=", 1)
+            found[k] = v.strip().strip("'\"")
+
+    def sub(m):
+        name, default = m.group(1) or m.group(3), m.group(2)
+        return found.get(name) or (default if default is not None else "")
+    return expand_env_refs(t, ENV_REF.sub(sub, value), depth + 1)
 
 
 def compare_php(t):
