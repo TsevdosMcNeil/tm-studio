@@ -10,6 +10,7 @@
     "type": "project",
     "require": {
         "php": "^8.0",
+        "codigo/statamic-environment-colours": "*",
         "eminos/statamic-tabs": "^1.1",
         "fruitcake/laravel-cors": "^2.0.5",
         "guzzlehttp/guzzle": "^7.2",
@@ -82,5 +83,10 @@
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
         ]
-    }
+    },
+    "repositories": [{
+        "name": "environment-colours",
+        "type": "path",
+        "url": "addons/codigo/statamic-environment-colours"
+    }]
 }

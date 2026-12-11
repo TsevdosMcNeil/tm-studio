@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ce00bb239bdf0526350468c87816c4c5",
+    "content-hash": "b1b4731de29313ddee62cc34caf0489f",
     "packages": [
         {
             "name": "ajthinking/archetype",
@@ -248,6 +248,56 @@
                 }
             ],
             "time": "2024-02-09T16:56:22+00:00"
+        },
+        {
+            "name": "codigo/statamic-environment-colours",
+            "version": "1.2.0",
+            "dist": {
+                "type": "path",
+                "url": "addons/codigo/statamic-environment-colours",
+                "reference": "5c661ccd6d42e09fc996f25a900c481f7e5e847e"
+            },
+            "require": {
+                "php": "^8.0",
+                "statamic/cms": "^4.0 || ^5.0 || ^6.0"
+            },
+            "type": "statamic-addon",
+            "extra": {
+                "statamic": {
+                    "name": "Environment Colours",
+                    "description": "Tints the Control Panel by environment: red for production, gold for staging, green for local."
+                },
+                "laravel": {
+                    "providers": [
+                        "Codigo\\EnvironmentColours\\ServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Codigo\\EnvironmentColours\\": "src"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Pablo Rica"
+                }
+            ],
+            "description": "Tints the Statamic Control Panel by environment (red for production, gold for staging, green for local) and labels it, so you always know where you are editing.",
+            "keywords": [
+                "control panel",
+                "environment",
+                "production",
+                "staging",
+                "statamic",
+                "statamic-addon"
+            ],
+            "transport-options": {
+                "relative": true
+            }
         },
         {
             "name": "composer/ca-bundle",
@@ -12045,12 +12095,12 @@
     ],
     "aliases": [],
     "minimum-stability": "dev",
-    "stability-flags": [],
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
         "php": "^8.0"
     },
-    "platform-dev": [],
-    "plugin-api-version": "2.6.0"
+    "platform-dev": {},
+    "plugin-api-version": "2.11.0"
 }

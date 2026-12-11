@@ -5,7 +5,7 @@ A Statamic website for **[TM-Studio](https://tm-studio.co.uk/)** based in [Stata
 It is containerized with **Docker** for consistent local development and easy deployment to any environment.
 
 
-[![version](https://img.shields.io/badge/version-1.2.3-green.svg)](https://semver.org)
+[![version](https://img.shields.io/badge/version-1.4.0-green.svg)](https://semver.org)
 
 
 
